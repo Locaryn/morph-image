@@ -57,11 +57,11 @@ jobs:
             engine_match: bin-win-vulkan-x64
           # Compilé croisé depuis Apple Silicon : les runners macos-13 sont
           # retirés et un job qui les demande reste en file d'attente.
-          - os: macos-14
+          - os: macos-15
             target: x86_64-apple-darwin
             label: macos-x86_64
             binary: locaryn-image-mcp
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             label: macos-aarch64
             binary: locaryn-image-mcp

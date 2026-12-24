@@ -1421,8 +1421,9 @@ fn extract_runtime_archive(archive: &Path, bin_dir: &Path) -> Result<PathBuf, St
     let file = std::fs::File::open(archive).map_err(|e| format!("archive illisible : {e}"))?;
     let mut zip =
         zip::ZipArchive::new(file).map_err(|e| format!("archive runtime invalide : {e}"))?;
-    let executable = if cfg!(windows) { "sd.exe" } else { "sd" };
-    let mut installed: Option<PathBuf> = None;
+    // Le nom actuel (`sd-cli`) prime sur l'ancien (`sd`) si l'archive porte les deux.
+    let noms = sd_executable_names();
+    let mut installed: Option<(usize, PathBuf)> = None;
 
     std::fs::create_dir_all(bin_dir).map_err(|e| format!("dossier bin : {e}"))?;
     for index in 0..zip.len() {
@@ -1448,13 +1449,21 @@ fn extract_runtime_archive(archive: &Path, bin_dir: &Path) -> Result<PathBuf, St
             use std::os::unix::fs::PermissionsExt;
             let _ = std::fs::set_permissions(&target, std::fs::Permissions::from_mode(mode));
         }
-        if name.eq_ignore_ascii_case(executable) {
-            installed = Some(target);
+        if let Some(rang) = noms.iter().position(|n| name.eq_ignore_ascii_case(n)) {
+            if installed
+                .as_ref()
+                .is_none_or(|(meilleur, _)| rang < *meilleur)
+            {
+                installed = Some((rang, target));
+            }
         }
     }
 
-    installed.ok_or_else(|| {
-        format!("l'archive ne contient pas d'exécutable « {executable} » de stable-diffusion.cpp")
+    installed.map(|(_, chemin)| chemin).ok_or_else(|| {
+        format!(
+            "l'archive ne contient pas d'exécutable « {} » de stable-diffusion.cpp",
+            noms[0]
+        )
     })
 }
 
@@ -1703,6 +1712,30 @@ mod tests {
             bin.join("ggml.dll").is_file(),
             "la bibliothèque suit le binaire"
         );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Les publications récentes livrent `sd-cli`, plus aucun `sd` : c'est lui
+    /// que l'extraction doit reconnaître comme le moteur.
+    #[test]
+    fn runtime_archive_with_sd_cli_is_recognised() {
+        let root = temp_dir("runtime-sd-cli");
+        let archive = root.join("sd.zip");
+        let executable = sd_executable_names()[0];
+        {
+            let file = std::fs::File::create(&archive).unwrap();
+            let mut zip = zip::ZipWriter::new(file);
+            let options: zip::write::FileOptions<'_, ()> = zip::write::FileOptions::default();
+            zip.start_file(executable, options).unwrap();
+            std::io::Write::write_all(&mut zip, b"moteur").unwrap();
+            zip.start_file("sd-server", options).unwrap();
+            std::io::Write::write_all(&mut zip, b"serveur").unwrap();
+            zip.finish().unwrap();
+        }
+
+        let bin = root.join("bin");
+        let installed = extract_runtime_archive(&archive, &bin).unwrap();
+        assert_eq!(installed, bin.join(executable));
         let _ = std::fs::remove_dir_all(&root);
     }
 
