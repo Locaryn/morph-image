@@ -2,7 +2,7 @@
   "$schema": "https://locaryn.dev/schema/morph.json/v0.1",
   "apiVersion": "0.1",
   "name": "morph-image",
-  "version": "3.2.0-beta.2",
+  "version": "3.2.0-beta.3",
   "description": "Extension autonome d'image : génération, img2img et retouche ciblée par masque, avec son moteur stable-diffusion.cpp, ses modèles et son interface.",
   "author": "Locaryn Team",
   "license": "Apache-2.0",
@@ -75,12 +75,12 @@
   "stability": "untested",
   "versions": [
     {
-      "version": "3.2.0-beta.2",
+      "version": "3.2.0-beta.3",
       "is_beta": true,
       "summary": "L'installation du moteur reconnaît les archives récentes (sd-cli) ; l'entrée Studio en double disparaît.",
-      "tag": "v3.2.0-beta.2",
+      "tag": "v3.2.0-beta.3",
       "released_at": "2026-12-23",
-      "install_source": "Locaryn/morph-image#v3.2.0-beta.2"
+      "install_source": "Locaryn/morph-image#v3.2.0-beta.3"
     },
     {
       "version": "3.2.0-beta.1",

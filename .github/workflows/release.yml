@@ -115,7 +115,12 @@ jobs:
           # même dossier, et les archives les rangent tantôt à la racine,
           # tantôt sous un sous-dossier de build.
           mkdir -p engine/flat
-          ( cd engine && unzip -o -q -j "$ASSET" -d flat )
+          # Les machines Windows de GitHub n'ont plus `unzip`, mais ont 7-Zip.
+          if command -v unzip >/dev/null; then
+            ( cd engine && unzip -o -q -j "$ASSET" -d flat )
+          else
+            ( cd engine && 7z e -y -bso0 -oflat "$ASSET" )
+          fi
           # Le nom a changé en amont : les publications récentes livrent
           # `sd-cli`, plus aucun `sd`. On vérifie ce qui existe vraiment
           # plutôt que ce qu'on espérait trouver.

@@ -73,7 +73,7 @@
   }
 
   /** La version du paquet, affichée dans le panneau. */
-  var PANEL_VERSION = "3.2.0-beta.2";
+  var PANEL_VERSION = "3.2.0-beta.3";
 
   /** Les éléments qui perdent à être coupés en deux. Ceux des versions
    *  précédentes sont visés aussi : ce script sert à les rattraper. */
